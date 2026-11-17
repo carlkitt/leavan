@@ -135,8 +135,8 @@ h1.names span{animation:rise 1.1s cubic-bezier(.2,.7,.2,1) both}
 .field input{flex:1 1 220px;min-width:0;background:var(--card);border:1px solid var(--gold);border-radius:4px;padding:13px 16px;font-size:18px}
 .field .btn{margin-top:0;padding:13px 24px;font-size:15px}
 #msg{min-height:1.6em;margin-top:12px;font-size:15px;color:var(--soft)}
-#sugg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;max-width:520px}
-#sugg .btn{margin-top:0;padding:8px 18px;font-size:15px;animation:fadein .5s both}
+#nm{font-family:var(--serif);font-size:26px;letter-spacing:.32em;padding:9px 16px}
+#nm::placeholder{font-family:var(--sans);font-size:17px;letter-spacing:0}
 #inv{display:none;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:26px 28px 16px;text-align:center;max-width:470px;box-shadow:0 40px 50px -30px rgba(var(--shadow),.6)}
 .opened #inv{display:block;animation:unfold .9s cubic-bezier(.2,.7,.2,1) both}
 .opened #ask{display:none}
@@ -146,7 +146,16 @@ h1.names span{animation:rise 1.1s cubic-bezier(.2,.7,.2,1) both}
 #inv .seats{font-family:var(--serif);font-size:23px}
 #inv .seats b{font-weight:500}
 #inv .note{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--soft);margin-top:8px}
-#replies{display:grid;gap:7px;margin-top:14px}
+#replies{display:grid;gap:7px;margin-top:10px}
+#replies.row{grid-template-columns:repeat(auto-fit,minmax(54px,1fr))}
+#replies.row button{font-family:var(--serif);font-size:21px;padding:5px 8px}
+#replies input{border:1px solid var(--line);background:transparent;border-radius:4px;padding:9px 12px;font-size:16px;width:100%}
+#replies input:focus{border-color:var(--gold);outline:none}
+#replies button.f{background:var(--btn);color:var(--btn-ink);border-color:var(--btn);border-radius:40px;margin-top:3px}
+#replies .who{font-family:var(--serif);font-size:21px;line-height:1.25;max-width:none}
+#q{font-size:15px;color:var(--soft);margin-top:12px;max-width:none}
+#inv.compact .it,#inv.compact .note,#inv.compact .line{display:none}
+#inv.compact .seats{margin-top:8px}
 #replies button{border:1px solid var(--line);background:transparent;border-radius:4px;padding:8px 12px;font-size:15px;cursor:pointer;transition:background .2s,border-color .2s}
 #replies button:hover{border-color:var(--btn)}
 #replies button[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
@@ -211,7 +220,7 @@ h1.names span{animation:rise 1.1s cubic-bezier(.2,.7,.2,1) both}
   #inv .dear{font-size:27px}
   #inv .seats{font-size:20px}
   #inv .note{font-size:17px}
-  .opened #you .c{padding-top:7vh}
+  .opened #you .c{padding-top:4vh}
   #gal .g:nth-of-type(1){left:7%!important;top:19%!important;width:40%!important;height:25%!important}
   #gal .g:nth-of-type(2){left:55%!important;top:25%!important;width:35%!important;height:19%!important}
   #gal .g:nth-of-type(3){left:11%!important;top:48%!important;width:35%!important;height:19%!important}
@@ -362,13 +371,12 @@ html.plain,html.plain body{height:auto}
       <div class="c">
         <div id="ask">
           <h2 class="fl" data-i="0">Find your invitation</h2>
-          <p class="fl" data-i="1"><label for="nm">Enter your full name and your family’s invitation will open.</label></p>
+          <p class="fl" data-i="1"><label for="nm">Enter the PIN we sent you and your family’s invitation will open.</label></p>
           <div class="field fl" data-i="2">
-            <input id="nm" type="text" autocomplete="name" placeholder="Your full name" enterkeyhint="go">
+            <input id="nm" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="6-digit PIN" enterkeyhint="go">
             <button class="btn f" id="open" type="button">Open my invitation</button>
           </div>
-          <p id="msg" class="fl" data-i="3" role="status">Sample guest list: try Maria Reyes, or type only Maria or Grace to choose from similar names.</p>
-          <div id="sugg" class="fl" data-i="4"></div>
+          <p id="msg" class="fl" data-i="3" role="status">Sample PINs: 204816 for two seats, 371905 for three, 560142 for one.</p>
         </div>
         <div id="inv" aria-live="polite">
           <p class="dear" id="dear"></p>
@@ -376,9 +384,11 @@ html.plain,html.plain body{height:auto}
           <div class="line"></div>
           <p class="seats" id="seats"></p>
           <p class="note" id="note"></p>
+          <p id="q"></p>
           <div id="replies"></div>
           <p id="thanks"></p>
-          <button class="linkbtn" id="again" type="button">Not you? Enter another name</button>
+          <button class="linkbtn" id="change" type="button" hidden>Change my reply</button><br>
+          <button class="linkbtn" id="again" type="button">Not your invitation? Enter another PIN</button>
         </div>
       </div>
       <svg id="knot" viewBox="0 0 120 72" aria-hidden="true">
@@ -432,32 +442,17 @@ var goal=Date.now()+120*864e5+5*36e5;
 function tick(){var s=Math.max(0,goal-Date.now())/1000;$('#cd').textContent=Math.floor(s/86400);$('#ch').textContent=('0'+Math.floor(s%86400/3600)).slice(-2);$('#cm').textContent=('0'+Math.floor(s%3600/60)).slice(-2)}
 tick();setInterval(tick,20000);
 
-/* ---------- the name box ---------- */
-// In the real site this list lives in the couple's private sheet and is checked one name at a time.
+/* ---------- the PIN box ---------- */
+// In the real site the PINs live in the couple's private sheet and are checked there, one at a time, with a limit on wrong tries.
 var GUESTS=[
- {names:['Maria Reyes','Jose Reyes'],seats:2,note:''},
- {names:['Daniel Tan','Grace Tan','Lola Nena'],seats:3,note:'Thank you for travelling so far to be with us.'},
- {names:['Paolo Cruz'],seats:1,note:''},
- {names:['Mariel Ramos','Marco Ramos'],seats:2,note:''},
- {names:['Grace Tanaka'],seats:1,note:''}];
-function toks(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean)}
-function findFamily(v){var it=toks(v);if(!it.length)return null;
-  for(var i=0;i<GUESTS.length;i++){var g=GUESTS[i];for(var j=0;j<g.names.length;j++){var nt=toks(g.names[j]);
-    var all=nt.every(function(t){return it.indexOf(t)>-1});
-    if(all)return g}}return null}
-// no exact match: the closest names on the list, for the guest to choose from
-function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++)d[i]=[i];for(j=1;j<=n;j++)d[0][j]=j;
-  for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
-function sim(a,b){var s=1-lev(a,b)/Math.max(a.length,b.length);if(Math.min(a.length,b.length)>=3&&(b.indexOf(a)===0||a.indexOf(b)===0))s=Math.max(s,.86);return s}
-function similar(v){var it=toks(v),out=[];if(it.join('').length<3)return out;
-  GUESTS.forEach(function(g){g.names.forEach(function(n){var nt=toks(n),sc=0;
-    it.forEach(function(t){var best=0;nt.forEach(function(u){best=Math.max(best,sim(t,u))});sc+=best});sc/=it.length;
-    if(sc>=.6)out.push({g:g,name:n,sc:sc})})});
-  out.sort(function(a,b){return b.sc-a.sc});return out.slice(0,4)}
-var nm=$('#nm'), msg=$('#msg'), sugg=$('#sugg'), family=null, opened=false;
+ {pin:'204816',names:['Maria Reyes','Jose Reyes'],seats:2,note:''},
+ {pin:'371905',names:['Daniel Tan','Grace Tan','Lola Nena'],seats:3,note:'Thank you for travelling so far to be with us.'},
+ {pin:'560142',names:['Paolo Cruz'],seats:1,note:''}];
+function findFamily(pin){for(var i=0;i<GUESTS.length;i++){if(GUESTS[i].pin===pin)return GUESTS[i]}return null}
+var nm=$('#nm'), msg=$('#msg'), family=null, opened=false, misses=0, lockedUntil=0;
 function remember(o){try{if(o)localStorage.setItem('lv-sample',JSON.stringify(o));else localStorage.removeItem('lv-sample')}catch(e){}}
 function recall(){try{return JSON.parse(localStorage.getItem('lv-sample')||'null')}catch(e){return null}}
-function showFamily(g,reply){
+function showFamily(g,saved){
   family=g;var first=g.names.map(function(n){return n.split(' ')[0]}), d=$('#dear');d.textContent='';
   d.appendChild(document.createTextNode('Dear '));
   first.forEach(function(f,i){
@@ -468,32 +463,48 @@ function showFamily(g,reply){
   st.appendChild(document.createTextNode('We have reserved '));var b=document.createElement('b');b.textContent=g.seats+(g.seats===1?' seat':' seats');st.appendChild(b);
   st.appendChild(document.createTextNode(g.seats===1?' for you.':' for your family.'));
   $('#note').textContent=g.note;
-  var opts=[];
-  if(g.seats===1)opts=[['I will come',1],['Sadly, I cannot',0]];
-  else if(g.seats===2)opts=[['Both of us will come',2],['One of us will come',1],['Sadly, we cannot',0]];
-  else{opts=[['All '+g.seats+' of us will come',g.seats]];for(var k=g.seats-1;k>=1;k--)opts.push([k+' of us will come',k]);opts.push(['Sadly, we cannot',0])}
-  var box=$('#replies');box.textContent='';$('#thanks').textContent='';
-  opts.forEach(function(o){var bt=document.createElement('button');bt.type='button';bt.textContent=o[0];bt.setAttribute('aria-pressed','false');
-    bt.addEventListener('click',function(){$$('button',box).forEach(function(x){x.setAttribute('aria-pressed','false')});bt.setAttribute('aria-pressed','true');
-      $('#thanks').textContent=o[1]>0?'Thank you. We cannot wait to see you.':'Thank you for telling us. We will miss you.';
-      remember({name:g.names[0],reply:o[1]})});
-    box.appendChild(bt);if(reply===o[1])bt.click()});
-  document.documentElement.classList.add('opened');opened=true;remember({name:g.names[0],reply:reply==null?null:reply});
+  // the reply: first how many will attend, then the full name of each guest attending
+  var box=$('#replies'),q=$('#q'),thanks=$('#thanks'),change=$('#change');
+  function el(tag,txt,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+  function listNames(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+  function stepCount(){$('#inv').classList.remove('compact');box.textContent='';box.className='row';thanks.textContent='';change.hidden=true;
+    q.textContent=g.seats===1?'Will you attend?':'How many of you will attend?';
+    for(var k=g.seats;k>=0;k--){(function(k){var b=el('button',g.seats===1?(k?'Yes':'No'):(k?String(k):'None'));b.type='button';
+      b.addEventListener('click',function(){if(k===0)done(0,[]);else stepNames(k)});box.appendChild(b)})(k)}
+    remember({pin:g.pin})}
+  function stepNames(n){$('#inv').classList.add('compact');box.textContent='';box.className='';thanks.textContent='';change.hidden=false;
+    q.textContent=n===1?'Full name of the guest attending':'Full names of the '+n+' guests attending';
+    var ins=[];for(var i=0;i<n;i++){var inp=el('input');inp.type='text';inp.autocomplete=i===0?'name':'off';
+      inp.placeholder=n===1?'Full name':'Guest '+(i+1)+', full name';inp.setAttribute('aria-label','Full name of guest '+(i+1));ins.push(inp);box.appendChild(inp)}
+    var send=el('button','Send reply','f');send.type='button';box.appendChild(send);
+    function submit(){var names=ins.map(function(x){return x.value.replace(/\s+/g,' ').trim()});
+      for(var i=0;i<names.length;i++){if(names[i].split(' ').length<2){thanks.textContent=n===1?'Please enter your first and last name.':'Please enter a first and last name for each guest.';ins[i].focus();return}}
+      done(n,names)}
+    send.addEventListener('click',submit);ins.forEach(function(x){x.addEventListener('keydown',function(e){if(e.key==='Enter')submit()})});
+    ins[0].focus({preventScroll:true})}
+  function done(n,names){$('#inv').classList.remove('compact');box.textContent='';box.className='';change.hidden=false;
+    q.textContent=n===0?'':(n===1?'1 guest attending':n+' guests attending');
+    if(n>0)box.appendChild(el('p',listNames(names),'who'));
+    thanks.textContent=n>0?'Thank you. We cannot wait to see you.':'Thank you for telling us. We will miss you.';
+    remember({pin:g.pin,count:n,names:names})}
+  change.onclick=stepCount;
+  if(saved&&saved.count!=null)done(saved.count,saved.names||[]);else stepCount();
+  document.documentElement.classList.add('opened');opened=true;
 }
-function tryOpen(){var v=nm.value.trim();sugg.textContent='';
-  if(!v){msg.textContent='Enter your full name to open your invitation.';nm.focus();return}
+var WAIT='Too many tries. Please wait a minute, or message the couple’s contact person.';
+function tryOpen(){var v=nm.value.replace(/\D/g,'');
+  if(Date.now()<lockedUntil){msg.textContent=WAIT;return}
+  if(!v){msg.textContent='Enter the 6-digit PIN we sent you.';nm.focus();return}
+  if(v.length!==6){msg.textContent='Your PIN has 6 digits. Please check the message we sent you.';return}
   var g=findFamily(v);
-  if(g){showFamily(g,null);return}
-  var list=similar(v);
-  if(list.length){msg.textContent='We could not find that exact name. Are you one of these guests?';
-    list.forEach(function(o){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=o.name;
-      b.addEventListener('click',function(){sugg.textContent='';showFamily(o.g,null)});sugg.appendChild(b)});return}
-  if(!g){msg.textContent='We could not find that name. Try the name on your invitation, or message the couple’s contact person.';return}
-  showFamily(g,null)}
+  if(g){misses=0;showFamily(g,null);return}
+  misses++;
+  if(misses>=5){misses=0;lockedUntil=Date.now()+60000;msg.textContent=WAIT;return}
+  msg.textContent='That PIN does not match an invitation. Check the message we sent you, or message the couple’s contact person.'}
 $('#open').addEventListener('click',tryOpen);
 nm.addEventListener('keydown',function(e){if(e.key==='Enter')tryOpen()});
-$('#again').addEventListener('click',function(){document.documentElement.classList.remove('opened');opened=false;family=null;remember(null);nm.value='';sugg.textContent='';msg.textContent='Sample guest list: try Maria Reyes, or type only Maria or Grace to choose from similar names.'});
-var saved=recall();if(saved&&saved.name){var sg=findFamily(saved.name);if(sg)showFamily(sg,saved.reply)}
+$('#again').addEventListener('click',function(){document.documentElement.classList.remove('opened');opened=false;family=null;remember(null);nm.value='';msg.textContent='Sample PINs: 204816 for two seats, 371905 for three, 560142 for one.'});
+var saved=recall();if(saved&&saved.pin){var sg=findFamily(saved.pin);if(sg)showFamily(sg,saved)}
 
 /* ---------- plain version: an ordinary page, nothing moves ---------- */
 if(plain){document.documentElement.classList.add('plain');return}
@@ -672,12 +683,13 @@ stage.addEventListener('touchmove',function(e){var x=e.touches[0].clientX,y=e.to
   if(horiz===null&&(Math.abs(x-tsx)>8||Math.abs(y-tsy)>8))horiz=Math.abs(x-tsx)>Math.abs(y-tsy);
   if(horiz){e.preventDefault();window.scrollBy(0,(lastx-x)*S/W*1.15)}lastx=x},{passive:false});
 stage.addEventListener('touchend',function(){touching=false;window.dispatchEvent(new Event('scroll'))},{passive:true});
-window.addEventListener('keydown',function(e){if(e.target===nm)return;
+window.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;
   if(e.key==='Escape')light.classList.remove('on');
   if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(Math.round(cur)+1)}
   if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(Math.round(cur)-1)}});
 track.addEventListener('focusin',function(e){var p=e.target.closest('.panel'),i=panels.indexOf(p);if(i>-1&&Math.abs(i-cur)>.5)window.scrollTo({top:i*S})});
-nm.addEventListener('focus',function(){typing=true});nm.addEventListener('blur',function(){typing=false;setTimeout(measure,300)});
+document.addEventListener('focusin',function(e){if(e.target.tagName==='INPUT')typing=true});
+document.addEventListener('focusout',function(e){if(e.target.tagName==='INPUT'){typing=false;setTimeout(measure,300)}});
 window.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;ptX=e.clientX;ptY=e.clientY;pNX=e.clientX/W*2-1;pNY=e.clientY/H*2-1},{passive:true});
 window.addEventListener('pointerleave',function(){ptX=ptY=-9999});
 function onTilt(e){if(e.gamma==null)return;tiltX=Math.max(-1,Math.min(1,e.gamma/35));tiltY=Math.max(-1,Math.min(1,((e.beta||45)-45)/40))}
