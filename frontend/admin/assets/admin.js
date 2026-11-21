@@ -333,7 +333,7 @@ function dashboardScreen(alive) {
               h('span', {}, h('span', { class: 'dot c' }), 'Awaiting ' + d.awaiting))),
           h('div', { class: 'fact' }, h('div', { class: 'n' }, d.repliedFamilies + ' of ' + d.families), h('div', { class: 'sub' }, 'families have replied')),
           h('div', { class: 'fact' }, h('div', { class: 'n' }, close[0]), h('div', { class: 'sub' }, close[1]))),
-        h('div', { class: 'grid2' },
+        h('div', { class: 'grid2 even' },
           h('section', { class: 'card' },
             h('div', { class: 'between' }, h('h2', {}, 'Latest replies'), link('See all', '/admin/families?reply=replied', 'small')),
             d.latest.length
@@ -391,6 +391,8 @@ function dashboardScreen(alive) {
 /* ---------- families: the guest list ---------- */
 
 var LISTS = [['attending', 'Attending guests'], ['awaiting', 'Still to reply'], ['not-coming', 'Not coming'], ['full', 'Full guest list'], ['pins', 'PIN list']];
+// The guest list's columns. "fit" columns are only as wide as what is in them; the others share the room that is left.
+var FAMILY_COLUMNS = [['Family'], ['Names'], ['Seats', 'fit'], ['PIN', 'fit'], ['Invitation', 'fit'], ['Reply', 'fit'], ['Names attending']];
 
 function familiesScreen(alive) {
   var q = new URLSearchParams(location.search);
@@ -441,8 +443,8 @@ function familiesScreen(alive) {
     }
     table.replaceChildren(
       h('div', { class: 'scroll' },
-        h('table', { class: 'families' },
-          h('thead', {}, h('tr', {}, ['Family', 'Names', 'Seats', 'PIN', 'Invitation', 'Reply', 'Names attending'].map(function (t) { return h('th', { scope: 'col' }, t); }), h('th', { scope: 'col' }, h('span', { class: 'sr' }, 'Actions')))),
+        h('table', { class: 'families fold' },
+          h('thead', {}, h('tr', {}, FAMILY_COLUMNS.map(function (c) { return h('th', { scope: 'col', class: c[1] || null }, c[0]); }), h('th', { scope: 'col', class: 'fit' }, h('span', { class: 'sr' }, 'Actions')))),
           h('tbody', {}, d.families.map(row)))),
       h('div', { class: 'foot' },
         h('div', { class: 'small soft' }, 'Listed: ' + plural(d.listed.families, 'family', 'families') + ', ' + plural(d.listed.seats, 'seat') + '.' + (d.pages > 1 ? ' Showing ' + d.from + ' to ' + d.to + '.' : '')),
@@ -461,22 +463,23 @@ function familiesScreen(alive) {
     var last = f.reply ? f.reply.at : f.pinLastUsedAt;      // when they replied, or last opened their card
     if (last) under.push(h('div', { class: 'tiny soft under nowrap' }, when(last)));
     return h('tr', {},
-      h('td', { 'data-label': 'Family', class: f.name.length <= 14 ? 'nowrap' : null }, link(f.name, href, 'famname')),
+      // A short name stays on one line. A longer one does too where the screen is wide enough ("roomy").
+      h('td', { 'data-label': 'Family', class: 'title' + (f.name.length <= 14 ? ' nowrap' : f.name.length <= 26 ? ' roomy' : '') }, link(f.name, href, 'famname')),
       h('td', { 'data-label': 'Names' }, h('div', {}, f.people.join(', '), f.note && h('div', { class: 'note' }, f.note))),
-      h('td', { 'data-label': 'Seats', class: 'num' }, f.seats),
-      h('td', { 'data-label': 'PIN', class: 'nowrap' }, h('div', {},
+      h('td', { 'data-label': 'Seats', class: 'num fit' }, f.seats),
+      h('td', { 'data-label': 'PIN', class: 'fit' }, h('div', {},
         h('span', { class: 'pin' }, formatPin(f.pin)),
         h('button', { type: 'button', class: 'icon', 'aria-label': 'Copy PIN for ' + f.name, title: 'Copy PIN', onclick: function () { copyText(formatPin(f.pin), 'PIN copied'); } }, icon('copy', 16)),
         h('button', { type: 'button', class: 'icon', 'aria-label': 'Copy invitation message for ' + f.name, title: 'Copy invitation message', onclick: function () { copyText(f.message, 'Invitation message copied'); } }, icon('message', 16)))),
-      h('td', { 'data-label': 'Invitation' }, f.sentAt
+      h('td', { 'data-label': 'Invitation', class: 'fit' }, f.sentAt
         ? h('div', { class: 'nowrap' }, 'Sent ', h('span', { class: 'soft' }, day(new Date(f.sentAt))))
         : h('div', {}, h('div', { class: 'strong nowrap' }, 'Not sent'),
             h('button', { type: 'button', class: 'linkbtn', 'aria-label': 'Mark the invitation for ' + f.name + ' as sent', onclick: function () {
               api('POST', '/families/' + f.id + '/sent', { sent: true }).then(function () { toast(f.name + ' marked as sent'); return load(); }).catch(report);
             } }, 'Mark as sent'))),
-      h('td', { 'data-label': 'Reply' }, h('div', {}, statusPill(f), under)),
+      h('td', { 'data-label': 'Reply', class: 'fit' }, h('div', {}, statusPill(f), under)),
       h('td', { 'data-label': 'Names attending' }, f.reply && f.reply.count ? f.reply.names.join(', ') : null),
-      h('td', { class: 'end' }, link('Open', href, 'btn slim')));
+      h('td', { class: 'end fit' }, link('Open', href, 'btn slim')));
   }
 
   return load();
@@ -698,7 +701,7 @@ function uploadScreen(alive) {
 
   wrap.append(
     header('Upload list', 'Add many families at once. Nothing is saved until you have seen the preview.', null, link('Back to families', '/admin/families', 'back')),
-    h('section', { class: 'card stack' },
+    h('section', { class: 'card stack reading' },
       h('h2', {}, 'The list'),
       h('p', { class: 'small soft' }, 'A spreadsheet with the columns Family, Names and Seats, saved as CSV. Put everyone in a family in one Names cell, separated by commas. If Seats is empty, it is the number of names.'),
       field('Choose the CSV file', file),
@@ -745,17 +748,25 @@ function listScreen(name, alive) {
   return api('GET', '/lists/' + name).then(function (list) {
     if (!alive()) return;
     var wrap = frame('families');
+    // Short columns stay on one line and take only the room they need; names and notes get the rest.
+    var SHORT = { Seats: 1, PIN: 1, Attending: 1, 'Seats declined': 1, Invitation: 1, Status: 1, Replied: 1 };
+    function cls(i) {
+      var c = list.columns[i];
+      return i === 0 ? 'strong' : c === 'PIN' ? 'pin fit' : SHORT[c] ? 'fit' : null;
+    }
+    // A column of names or sentences keeps a readable width; a list with many columns scrolls sideways instead of squeezing them.
+    function headCls(c, i) { return i === 0 ? 'first' : SHORT[c] ? 'fit' : 'words'; }
     wrap.append(
       header(list.title, list.note + ' As of ' + day(new Date(list.at), 'long') + ', ' + clock(new Date(list.at)) + '.', [
         h('a', { class: 'btn fill', href: '/api/admin/lists/' + name + '?format=csv', download: '' }, 'Download spreadsheet'),
         button('Print', function () { window.print(); })],
         link('Back to families', '/admin/families', 'back')),
-      h('section', { class: 'card' },
+      h('section', { class: 'card tablecard' },
         list.rows.length
           ? h('div', { class: 'scroll' }, h('table', {},
-              h('thead', {}, h('tr', {}, list.columns.map(function (c) { return h('th', { scope: 'col' }, c); }))),
+              h('thead', {}, h('tr', {}, list.columns.map(function (c, i) { return h('th', { scope: 'col', class: headCls(c, i) }, c); }))),
               h('tbody', {},
-                list.rows.map(function (r) { return h('tr', {}, r.map(function (c, i) { return h('td', { class: i === 0 ? 'strong' : null }, c); })); }),
+                list.rows.map(function (r) { return h('tr', {}, r.map(function (c, i) { return h('td', { class: cls(i) }, c); })); }),
                 list.total && h('tr', { class: 'total' }, list.total.map(function (c) { return h('td', {}, c); })))))
           : h('p', { class: 'empty' }, 'Nobody is on this list yet.')));
   });
@@ -809,10 +820,11 @@ function settingsScreen(alive) {
       }, function (err) { report(err, error); error.scrollIntoView({ block: 'center' }); });
     }
 
+    // Cards in rows of three, two or one, as the width allows. The message is the wide one: it holds the most words.
     wrap.append(
       header('Settings', 'Decided once. Owners only.', button('Save settings', save, 'fill')),
       error,
-      h('div', { class: 'grid2' },
+      h('div', { class: 'setgrid' },
         h('section', { class: 'card stack' },
           h('h2', {}, 'Replies'),
           field('Reply deadline', deadline, 'medium'),
@@ -823,17 +835,21 @@ function settingsScreen(alive) {
           h('div', { class: 'small soft' }, 'Guests are told to message this person when they need help.'),
           field('Name', contactName),
           field('Phone or messaging number', contactNumber)),
-        h('section', { class: 'card stack' },
-          h('h2', {}, 'Invitation message'),
-          field('Wording used by “Copy invitation message”', template),
-          h('div', { class: 'small soft' }, '[first names], [PIN] and [link] are filled in for each family. The link is ' + s.link + '.')),
         h('section', { class: 'card stack tight' },
           h('h2', {}, 'Your notifications'),
           notify),
         h('section', { class: 'card stack' },
           h('h2', {}, 'After the wedding'),
           field('Remind the Owners to download and delete the guest data on', reminder, 'medium'),
-          h('div', { class: 'small soft' }, 'An email on that day. The plan suggests 90 days after the wedding. Nothing is deleted by itself.'))),
+          h('div', { class: 'small soft' }, 'An email on that day. The plan suggests 90 days after the wedding. Nothing is deleted by itself.')),
+        h('section', { class: 'card stack wide' },
+          h('h2', {}, 'Invitation message'),
+          field('Wording used by “Copy invitation message”', template),
+          h('div', { class: 'small soft' }, '[first names], [PIN] and [link] are filled in for each family. The link is ' + s.link + '.'))),
+      // The same button again, so nobody has to scroll back up after the last box.
+      h('div', { class: 'row' },
+        button('Save settings', save, 'fill'),
+        h('span', { class: 'small soft' }, 'Admins and removed families, below, are saved as soon as you change them.')),
       adminsCard, removedCard,
       h('p', { class: 'tiny soft' }, 'For whoever looks after the site: the server sees this device at ' + s.seenFrom + '. If that is not this device’s own internet address, see “Wrong-try limits” in README.md.'));
 
@@ -854,8 +870,8 @@ function settingsScreen(alive) {
       adminsCard.replaceChildren(
         h('div', { class: 'between' }, h('h2', {}, 'Admins'), button('Add admin', function () { form.hidden = false; newName.focus(); })),
         form, formError,
-        h('div', { class: 'scroll' }, h('table', { style: 'min-width:560px' },
-          h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Name'), h('th', { scope: 'col' }, 'Google account'), h('th', { scope: 'col' }, 'Role'), h('th', { scope: 'col' }, h('span', { class: 'sr' }, 'Actions')))),
+        h('div', { class: 'scroll' }, h('table', { class: 'admins fold' },
+          h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Name'), h('th', { scope: 'col' }, 'Google account'), h('th', { scope: 'col', class: 'fit' }, 'Role'), h('th', { scope: 'col', class: 'fit' }, h('span', { class: 'sr' }, 'Actions')))),
           h('tbody', {}, admins.map(function (a) {
             var mine = a.id === me.id;
             var role = select([['owner', 'Owner'], ['helper', 'Helper']], a.role, { 'aria-label': 'Role for ' + a.name, disabled: mine, style: 'width:auto' });
@@ -863,10 +879,10 @@ function settingsScreen(alive) {
               api('PATCH', '/admins/' + a.id, { role: role.value }).then(function (r) { toast(a.name + ' is now ' + (role.value === 'owner' ? 'an Owner' : 'a Helper')); paintAdmins(r.admins); }, function (err) { role.value = a.role; report(err); });
             });
             return h('tr', {},
-              h('td', { class: 'strong' }, a.name, mine && h('span', { class: 'soft', style: 'font-weight:400' }, ' (you)')),
-              h('td', {}, a.email),
-              h('td', {}, role),
-              h('td', { class: 'end' }, !mine && button('Remove', function () {
+              h('td', { class: 'strong title' }, h('span', {}, a.name, mine && h('span', { class: 'soft', style: 'font-weight:400' }, ' (you)'))),
+              h('td', { 'data-label': 'Google account', style: 'overflow-wrap:anywhere' }, a.email),
+              h('td', { 'data-label': 'Role', class: 'fit' }, role),
+              h('td', { class: 'end fit' }, !mine && button('Remove', function () {
                 confirmBox('Remove ' + a.name + '?', a.email + ' will no longer be able to sign in, and is signed out at once.', 'Remove admin')
                   .then(function (yes) { if (yes) api('DELETE', '/admins/' + a.id).then(function (r) { toast(a.name + ' removed'); paintAdmins(r.admins); }, report); });
               })));
@@ -878,7 +894,8 @@ function settingsScreen(alive) {
       removedCard.replaceChildren(
         h('h2', {}, 'Removed families'),
         h('div', { class: 'small soft' }, 'Kept for 30 days, then deleted. Restoring brings back the PIN and the reply.'),
-        families.length
+        // Inside one element: replaceChildren does not open up a list of rows the way h() does.
+        h('div', { class: 'stack tight' }, families.length
           ? families.map(function (f) {
               return h('div', { class: 'between rule', style: 'padding-top:10px' },
                 h('div', {}, h('span', { class: 'strong' }, f.name), ' ',
@@ -890,7 +907,7 @@ function settingsScreen(alive) {
                   }, report);
                 }));
             })
-          : h('div', { class: 'rule soft', style: 'padding-top:10px' }, 'No removed families.'));
+          : h('div', { class: 'rule soft', style: 'padding-top:10px' }, 'No removed families.')));
     }
   });
 }

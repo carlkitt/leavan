@@ -5,11 +5,13 @@
   --gold:#B58E5A; --card:#FFFDFB; --line:#E8D5CB; --edge:#C9B0AC; --mute:#8C7672; --pill:#EFE0DA; --declined:#C4A6A2;
   --serif:"Cormorant Garamond",Georgia,serif;
   --sans:Jost,"Helvetica Neue",Arial,sans-serif;
+  --side:240px;   /* the menu's width on a computer */
+  --page:1320px;  /* the widest a screen's content grows; it sits in the middle of what is left */
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5}
-a{color:var(--accent)}
+a{color:var(--accent);text-underline-offset:2px}
 a:hover{color:var(--accent-deep)}
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,p,ul,fieldset,legend{margin:0;padding:0}
@@ -23,37 +25,50 @@ fieldset{border:0;min-width:0}
 .small{font-size:15px}
 .tiny{font-size:14px}
 .strong{font-weight:500}
+.nowrap{white-space:nowrap}
 
-/* ---------- frame: menu down the left on a computer, stacked at the top on a phone ---------- */
-.app{display:flex;flex-wrap:wrap;min-height:100vh}
-.side{flex:1 1 232px;background:var(--bg2);border-right:1px solid var(--line);padding:32px 20px;display:flex;flex-direction:column;gap:28px}
-.brand{font-family:var(--serif);font-style:italic;font-size:30px;line-height:1;padding:0 12px}
+/* The serif's everyday digits are old-style: its 1 reads as a capital I and the digits sit at different heights.
+   Numbers that are counted, read out or typed use its lining digits instead. */
+.stat .n,.big,.fact .n,.mid,.reply-line .count,.serifnum,td.num,.pin,.bigpin{font-variant-numeric:lining-nums}
+td.num,.pin,.bigpin{font-variant-numeric:lining-nums tabular-nums}
+
+/* ---------- frame: menu down the left on a computer, across the top on anything narrower ---------- */
+.app{display:flex;min-height:100vh}
+.side{flex:0 0 var(--side);position:sticky;top:0;align-self:flex-start;height:100vh;height:100dvh;overflow-y:auto;background:var(--bg2);border-right:1px solid var(--line);padding:32px 20px 24px;display:flex;flex-direction:column;gap:28px}
+.brand{font-family:var(--serif);font-style:italic;font-size:30px;line-height:1;padding:0 12px;white-space:nowrap}
 .menu{display:flex;flex-direction:column;gap:4px}
 .menu a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;border:1px solid transparent}
-.menu a:hover{border-color:var(--line)}
+.menu a:hover{border-color:var(--edge)}
 .menu a[aria-current="page"]{font-weight:500;background:var(--card);border-color:var(--line)}
-.menu svg{flex:none}
-.who{margin-top:auto;padding:16px 12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
-.linkbtn{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;min-height:44px;font-size:15px;text-align:left}
+.menu svg{flex:none;color:var(--accent)}
+.who{margin-top:auto;padding:16px 12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:44px;font-size:15px;text-align:left}
 .linkbtn:hover{color:var(--accent-deep)}
-.main{flex:999 1 560px;min-width:0;padding:40px 48px 56px}
-.wrap{max-width:1040px;display:flex;flex-direction:column;gap:24px}
+/* ".app>": the Attending tile on the dashboard is also called "main", and must not take the frame's spacing */
+.app>.main{flex:1 1 0;min-width:0;padding:40px 48px 64px}
+.wrap{max-width:var(--page);margin:0 auto;display:flex;flex-direction:column;gap:24px}
 
-.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px}
 .head h1,.signin h1{font-family:var(--serif);font-weight:400;font-style:italic;font-size:44px;line-height:1.1}
-.head .sub{color:var(--soft);font-size:15px}
+.head .sub{color:var(--soft);font-size:15px;margin-top:4px}
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.titleline{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.titleline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .back{display:inline-flex;align-items:center;min-height:44px;font-size:15px}
 
 /* ---------- pieces ---------- */
-.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:24px 28px}
 .card h2{font-family:var(--serif);font-weight:400;font-style:italic;font-size:28px;line-height:1.15}
+.card.reading{max-width:860px}   /* a card of words and boxes to fill in is easier to read when it is not the full width */
 .stack{display:flex;flex-direction:column;gap:16px}
 .stack.tight{gap:12px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .between{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px;align-items:start}
+/* Two columns when there is room for them, one when there is not. A lone card keeps to its own column. */
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:20px;align-items:start}
+.grid2.even{align-items:stretch}             /* both cards end at the same height */
+/* Settings: cards in rows of three, each row one height. Two to a row, then one, as the screen narrows (see the end). */
+.setgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.setgrid>.wide{grid-column:span 2}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn:hover{background:var(--bg2);color:var(--accent-deep)}
@@ -73,10 +88,15 @@ fieldset{border:0;min-width:0}
 
 label.field,.field{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--soft)}
 .input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--edge);border-radius:6px;background:var(--card);color:var(--ink);font-size:16px}
+.input:hover{border-color:var(--mute)}
+.input::placeholder{color:var(--mute)}
 textarea.input{line-height:1.5;resize:vertical}
-select.input{appearance:auto}
+select.input{appearance:auto;cursor:pointer}
+input[type=file]{font-size:15px;color:var(--soft);max-width:100%}
+input[type=file]::file-selector-button{font:inherit;min-height:44px;padding:0 20px;margin-right:14px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+input[type=file]::file-selector-button:hover{background:var(--bg2);color:var(--accent-deep)}
 .check{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:16px;cursor:pointer}
-.check input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.check input{width:20px;height:20px;accent-color:var(--accent);flex:none;cursor:pointer}
 .narrow{max-width:160px}
 .medium{max-width:240px}
 .error{color:var(--accent-deep);font-weight:500;background:var(--bg2);border:1px solid var(--edge);border-radius:6px;padding:10px 14px}
@@ -84,8 +104,8 @@ select.input{appearance:auto}
 .rule{padding-top:6px;border-top:1px solid var(--line)}
 
 /* ---------- dashboard ---------- */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
-.stat{display:block;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 22px;color:var(--ink);text-decoration:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+.stat{display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:22px 26px;color:var(--ink);text-decoration:none}
 .stat:hover{border-color:var(--edge);color:var(--ink)}
 .stat .label{font-size:15px;color:var(--soft)}
 .stat .n,.big{font-family:var(--serif);font-size:60px;line-height:1.2}
@@ -93,7 +113,7 @@ select.input{appearance:auto}
 .stat.main{background:var(--accent);border-color:var(--accent);color:#fff}
 .stat.main:hover{color:#fff;background:var(--accent-deep)}
 .stat.main .label,.stat.main .sub{color:#fff}
-.progress{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:center}
+.progress{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center}
 .progress .bars{flex:999 1 420px;min-width:0;display:flex;flex-direction:column;gap:12px}
 .bar{display:flex;height:18px;border-radius:999px;overflow:hidden;border:1px solid var(--edge);background:var(--bg2)}
 .bar .a{background:var(--accent)}
@@ -106,43 +126,53 @@ select.input{appearance:auto}
 .fact{flex:1 1 150px}
 .fact .n,.mid{font-family:var(--serif);font-size:34px;line-height:1.1}
 .fact .sub{font-size:14px;color:var(--soft)}
-.lines{margin-top:8px}
+.lines{margin-top:10px}
 .lines li{padding:12px 0;border-top:1px solid var(--line)}
-.reply-line{display:flex;gap:14px;align-items:baseline}
-.reply-line .fam{flex:0 0 96px;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
-.reply-line .count{flex:0 0 56px;font-family:var(--serif);font-size:20px;white-space:nowrap}
-.reply-line .names{flex:1 1 0;min-width:0;font-size:15px;overflow-wrap:anywhere}
-.reply-line .when{font-size:14px;color:var(--soft);white-space:nowrap}
+/* set widths for the count and the time, so they line up from one reply to the next */
+.reply-line{display:grid;grid-template-columns:minmax(0,5fr) 72px minmax(0,7fr) 104px;gap:4px 16px;align-items:baseline}
+.reply-line .fam{font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+.reply-line .count{font-family:var(--serif);font-size:20px;white-space:nowrap}
+.reply-line .names{min-width:0;font-size:15px;overflow-wrap:anywhere}
+.reply-line .when{font-size:14px;color:var(--soft);white-space:nowrap;text-align:right}
 .attn{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 .attn>div{flex:1 1 200px}
 
-/* ---------- families ---------- */
-.filters{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
-.filters .field{flex:1 1 130px}
-.filters .field.wide{flex:2 1 220px}
-.tablecard{padding:8px 10px 14px}
-.scroll{overflow-x:auto}
+/* ---------- tables ---------- */
+.filters{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr));gap:16px;align-items:end}
+.tablecard{padding:0;overflow:hidden}             /* the table runs to the card's edges */
+.scroll{overflow-x:auto;position:relative}         /* relative, so a heading hidden inside it cannot widen the page */
 table{width:100%;border-collapse:collapse}
-th{text-align:left;font-weight:500;font-size:14px;color:var(--soft);padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:15px;overflow-wrap:break-word}
+th{text-align:left;font-weight:500;font-size:14px;color:var(--soft);padding:12px 14px;background:var(--bg);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:14px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:15px;overflow-wrap:break-word}
+th.fit,td.fit{width:1%;white-space:nowrap}        /* a column only as wide as what is in it */
+th.first{min-width:150px}                         /* in the lists to print: the family, then columns of names or sentences */
+th.words{min-width:180px}
 td.num,.serifnum{font-family:var(--serif);font-size:20px}
-.nowrap{white-space:nowrap}
 td.end{text-align:right;white-space:nowrap}
 tr.total td{font-weight:500;border-bottom:0}
-.families{min-width:900px}
+.tablecard th:first-child,.tablecard td:first-child{padding-left:28px}
+.tablecard th:last-child,.tablecard td:last-child{padding-right:28px}
+.tablecard tbody tr:last-child td{border-bottom:0}
+/* The guest list has eight columns, so its cells sit closer together. The family column keeps a width of its own,
+   and Names and Names attending share whatever the short columns leave. */
+.families{min-width:920px}
 .families th,.families td{padding-left:10px;padding-right:10px}
-.families .famname{font-weight:500;color:var(--ink)}
-.families .icon{width:34px}
+.families th:first-child{width:150px}
+.families tbody tr:hover{background:var(--bg)}
+.families .famname{font-weight:500;color:var(--ink);text-decoration-color:var(--edge);text-underline-offset:3px}
+.families .famname:hover{color:var(--accent-deep);text-decoration-color:currentColor}
+.families .icon{width:30px}
 .families .linkbtn{white-space:nowrap}
+.admins{min-width:560px}
 .pin{font-family:var(--serif);font-size:20px;letter-spacing:.04em;white-space:nowrap}
 .under{margin-top:6px}
 .note{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--soft)}
-.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 0}
-.empty{padding:28px 14px;color:var(--soft);text-align:center}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 28px;border-top:1px solid var(--line)}
+.empty{padding:40px 24px;color:var(--soft);text-align:center}
 details.dropdown{position:relative}
 details.dropdown summary{list-style:none}
 details.dropdown summary::-webkit-details-marker{display:none}
-.dropdown .list{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:230px;background:var(--card);border:1px solid var(--edge);border-radius:6px;padding:6px;box-shadow:0 14px 28px -18px rgba(92,48,54,.5)}
+.dropdown .list{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:230px;background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:6px;box-shadow:0 14px 28px -18px rgba(92,48,54,.5)}
 .dropdown .list a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:4px;color:var(--ink);text-decoration:none}
 .dropdown .list a:hover{background:var(--bg2)}
 
@@ -151,13 +181,13 @@ details.dropdown summary::-webkit-details-marker{display:none}
 .greet{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--ink)}
 .namerow{display:flex;gap:8px}
 .history li{display:flex;flex-wrap:wrap;gap:4px 16px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
-.history .at{flex:0 0 110px;color:var(--soft)}
+.history .at{flex:0 0 120px;color:var(--soft)}
 .history .what{flex:1 1 200px;overflow-wrap:anywhere}
 .history .by{color:var(--soft)}
 
 /* ---------- sign in ---------- */
 .signin{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px 24px}
-.signin main{width:100%;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:48px 40px 40px;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
+.signin main{width:100%;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:48px 40px 40px;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
 .monogram{width:88px;height:88px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:32px;line-height:1}
 .monogram span{font-size:18px;margin:0 5px;color:var(--soft)}
 .hair{width:56px;height:1px;background:var(--gold)}
@@ -165,41 +195,103 @@ details.dropdown summary::-webkit-details-marker{display:none}
 .signin form{width:100%;display:flex;flex-direction:column;gap:12px;text-align:left}
 
 /* ---------- dialogs and the small confirmation line ---------- */
-dialog{border:1px solid var(--edge);border-radius:6px;background:var(--card);color:var(--ink);padding:26px 28px;max-width:min(460px,calc(100vw - 32px));box-shadow:0 30px 50px -28px rgba(92,48,54,.6)}
+dialog{border:1px solid var(--edge);border-radius:8px;background:var(--card);color:var(--ink);padding:26px 28px;max-width:min(460px,calc(100vw - 32px));box-shadow:0 30px 50px -28px rgba(92,48,54,.6)}
 dialog::backdrop{background:rgba(58,42,44,.45)}
 dialog h2{font-family:var(--serif);font-weight:400;font-style:italic;font-size:28px;line-height:1.15;margin-bottom:10px}
 dialog .row{margin-top:20px;justify-content:flex-end}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--ink);color:#fff;border-radius:999px;padding:10px 20px;font-size:15px;max-width:calc(100vw - 32px);text-align:center}
 #toast:empty{display:none}
 
+/* ==========================================================================
+   Narrower screens, widest first. Each step gives the guest list the room it needs.
+   ========================================================================== */
+
+/* A wide screen has room to keep a family's name on one line. */
+@media (min-width:1501px){
+  .families td.roomy{white-space:nowrap}
+}
+
+/* ---------- a laptop: a slimmer menu and less air, so the guest list keeps its columns ---------- */
+@media (max-width:1500px){
+  :root{--side:220px}
+  .app>.main{padding:36px 32px 56px}
+  .tablecard th:first-child,.tablecard td:first-child{padding-left:22px}
+  .tablecard th:last-child,.tablecard td:last-child{padding-right:22px}
+  .foot{padding:14px 22px}
+}
+@media (max-width:1399px){
+  .setgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* ---------- a small laptop or a tablet on its side: the menu moves across the top ---------- */
+@media (max-width:1240px){
+  .app{display:block}
+  .side{position:static;height:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line);padding:10px 24px;gap:8px 28px;flex-direction:row;flex-wrap:wrap;align-items:center}
+  .brand{font-size:26px;padding:0}
+  .menu{flex:1 1 auto;flex-direction:row;gap:6px}
+  .menu a{padding:0 14px}
+  .who{margin:0;padding:0;border:0;flex-direction:row;align-items:center;gap:12px}
+  .app>.main{padding:28px 24px 48px}
+}
+
+/* ---------- a tablet held upright: each row of a list becomes a card with the same details stacked ---------- */
+@media (max-width:980px){
+  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}   /* the search box, then the four choices two by two */
+  .filters .wide{grid-column:1/-1}
+  .fold{min-width:0}
+  .fold thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .fold,.fold tbody,.fold tr,.fold td,.fold td.fit{display:block;width:100%}
+  .fold tr{padding:14px 12px;border-bottom:1px solid var(--line)}
+  .fold tbody tr:last-child{border-bottom:0}
+  .fold tbody tr:hover{background:none}
+  .fold td,.fold td.fit,.tablecard .fold td:first-child,.tablecard .fold td:last-child{border:0;padding:4px 10px;display:flex;gap:12px;align-items:baseline;text-align:left;white-space:normal}
+  .fold td::before{content:attr(data-label);flex:0 0 124px;font-size:14px;color:var(--soft);font-family:var(--sans);font-weight:400}
+  .fold td.title{font-size:18px}
+  .fold td.title::before,.fold td.end::before{content:none}
+  .fold td.end{justify-content:flex-end}
+  .fold .icon{width:44px}
+  .fold td:empty{display:none}
+  .admins.fold tr{padding-left:0;padding-right:0}
+  .admins.fold td,.admins.fold td.fit{align-items:center;padding-left:0;padding-right:0}
+}
+@media (max-width:760px){
+  .setgrid{grid-template-columns:minmax(0,1fr)}
+  .setgrid>.wide{grid-column:auto}
+}
+
 /* ---------- phones ---------- */
-@media (max-width:860px){
-  .side{flex-basis:100%;border-right:0;border-bottom:1px solid var(--line);padding:16px 16px 12px;gap:10px;flex-direction:row;flex-wrap:wrap;align-items:center}
-  .brand{font-size:26px;padding:0;flex:1 1 auto}
-  .who{order:2;margin:0;padding:0;border:0;flex-direction:row;align-items:center;gap:12px}
+@media (max-width:640px){
+  .side{padding:14px 16px 12px;gap:10px}
+  .brand{flex:1 1 auto}
+  .who{order:2}
   .who .strong{display:none}
-  .menu{order:3;flex:1 1 100%;flex-direction:row;gap:6px}
+  .menu{order:3;flex:1 1 100%}
   .menu a{flex:1 1 0;justify-content:center;padding:0 8px;gap:8px}
-  .main{padding:24px 16px 40px}
+  .app>.main{padding:24px 16px 40px}
+  .wrap{gap:20px}
+  .setgrid,.grid2{gap:16px}
+  .card{padding:20px 18px}
+  .tablecard{padding:0}
+  .foot{padding:14px 18px}
+  .head{align-items:flex-start}
   .head h1{font-size:38px}
-  .stat .n{font-size:52px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .stat{padding:16px}
+  .stat .n{font-size:48px}
   .bigpin{font-size:44px}
   .signin main{padding:36px 24px 28px}
-  .reply-line{flex-wrap:wrap;gap:2px 12px}
-  .reply-line .names{flex-basis:100%;order:3}
-  /* each family becomes a card with the same details stacked */
-  .families{min-width:0}
-  .families thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .families,.families tbody,.families tr,.families td{display:block;width:100%}
-  .families tr{padding:12px 4px;border-bottom:1px solid var(--line)}
-  .families tr:last-child{border-bottom:0}
-  .families td{border:0;padding:4px 10px;display:flex;gap:12px;align-items:baseline;text-align:left}
-  .families td::before{content:attr(data-label);flex:0 0 112px;font-size:14px;color:var(--soft);font-family:var(--sans)}
-  .families td.end{justify-content:flex-end}
-  .families td.end::before{content:none}
-  .families .icon{width:44px}
-  .families td:empty{display:none}
-  .dropdown .list{right:auto;left:0}
+  .reply-line{grid-template-columns:minmax(0,1fr) auto auto}
+  .reply-line .names{grid-row:2;grid-column:1/-1}
+  .fold tr{padding:12px 8px}
+  .fold td::before{flex-basis:112px}
+  /* the Download menu opens across the row of buttons, so it cannot reach past the screen's edge */
+  .tools{position:relative}
+  details.dropdown{position:static}
+  .dropdown .list{left:0;right:0;min-width:0}
+}
+/* the smallest phones: the three menu words fit only without their pictures */
+@media (max-width:359px){
+  .menu svg{display:none}
 }
 
 /* ---------- printing a list: a clean page ---------- */
@@ -207,10 +299,12 @@ dialog .row{margin-top:20px;justify-content:flex-end}
   body{background:#fff}
   .side,.tools,.back,#toast,.noprint{display:none!important}
   .app{display:block;min-height:0}
-  .main{padding:0}
+  .app>.main{padding:0}
   .wrap{max-width:none}
   .card{border:0;padding:0}
   .scroll{overflow:visible}
-  th,td{padding:7px 10px}
+  th,td,.tablecard th:first-child,.tablecard td:first-child,.tablecard th:last-child,.tablecard td:last-child{padding:7px 10px}
+  th{background:none}
+  th.first,th.words{min-width:0}
   tr{break-inside:avoid}
 }
