@@ -1,0 +1,48 @@
+# Render Blueprint for the back end: the guest list service.
+# In Render: New > Blueprint, choose this repository. Render then asks for the values marked "sync: false".
+services:
+  - type: web
+    name: leavan-guest-list
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # The front end is on Vercel; this server answers /api only.
+      - key: SERVE_FRONTEND
+        value: "false"
+      # Requests arrive through Vercel, which passes on each guest's own address.
+      - key: TRUST_PROXY
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      # A MongoDB Atlas connection string, with the database name leavan at the end.
+      - key: MONGODB_URI
+        sync: false
+      # The address guests open: the Vercel address, or your own domain once it points at Vercel.
+      - key: PUBLIC_URL
+        sync: false
+      # The Owners' Google email addresses, separated by commas.
+      - key: OWNER_EMAILS
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      # YYYY-MM-DD
+      - key: WEDDING_DATE
+        sync: false
+      # For example Asia/Manila
+      - key: TIMEZONE
+        sync: false
+      # Optional: email to the Owners. Leave empty for none.
+      - key: SMTP_URL
+        sync: false
+      - key: MAIL_FROM
+        sync: false
