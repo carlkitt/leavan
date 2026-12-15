@@ -37,7 +37,7 @@ export function createApp(ctx) {
         directives: {
           defaultSrc: ["'self'"],
           scriptSrc: ["'self'"],
-          // The invitation positions its panels with style attributes; scripts stay locked to this site.
+          // The pages place a few things with style attributes; scripts stay locked to this site.
           styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
           fontSrc: ["'self'", 'https://fonts.gstatic.com'],
           imgSrc: ["'self'", 'data:'],

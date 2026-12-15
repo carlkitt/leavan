@@ -4,7 +4,9 @@ The invitation guests open, the dashboard the couple manage it from, and the pri
 
 ```
 frontend/   Static pages, hosted on Vercel
-  index.html, invitation.js     the invitation: nine panels, PIN box, reply
+  index.html                    the invitation: envelope, cover, sections, PIN box, reply
+  invitation.css, invitation.js its design, and how it behaves
+  assets/                       its artwork
   admin/                        the dashboard: sign in, dashboard, families, family, settings
   vercel.json                   sends /api/* on to the back end, and sets the security headers
 backend/    Node.js + Express + MongoDB, hosted on Render
@@ -33,7 +35,7 @@ npm run seed                  six made-up families, with PINs printed for you
 npm start
 ```
 
-- Invitation: http://localhost:3000 (scroll to the last panel and try PIN `204 816`)
+- Invitation: http://localhost:3000 (open the envelope, choose RSVP and try PIN `204 816`)
 - Dashboard: http://localhost:3000/admin (use "Local sign-in" with the email from `OWNER_EMAILS`)
 
 On your computer the back end also serves the `frontend` folder, so one command runs everything. `npm run dev` restarts the server when a back-end file changes.
@@ -95,7 +97,7 @@ Only the emails on the approved list get in. The Owners in `OWNER_EMAILS` are ad
 
 ### 5. Check it
 
-- Open the Vercel address, go to the last panel, enter a wrong PIN: you should see "That PIN does not match an invitation."
+- Open the Vercel address, choose RSVP, enter a wrong PIN: you should see "That PIN does not match an invitation."
 - Open `/admin`, sign in with Google, add a family, copy its PIN, and open it on the invitation.
 - In Settings, read the last line: "the server sees this device at ...". See "Wrong-try limits" below.
 
@@ -108,14 +110,17 @@ Only the emails on the approved list get in. The Owners in `OWNER_EMAILS` are ad
 
 ## Putting in the real content
 
-The invitation still shows placeholders. In `frontend/index.html`:
+The names, the date and the place are in. The rest still shows placeholders. In `frontend/index.html`:
 
-- Wording: the date and venue line, the formal invitation text, parents' names, story chapters, the ceremony and reception cards, the schedule times, and the five Good to know answers. Search for "Your", "Venue name", "Time" and "Chapter one".
-- Countdown: write the wedding's date and time in `data-date` on the countdown panel, for example `data-date="2027-02-14T15:00:00+08:00"`. Until then it counts to a sample date.
-- Pictures: the portrait is three drawn layers inside `#pframe`, and the photos are tinted boxes (`class="ph"`). Replace them with the real portrait layers and photos.
+- **The cover artwork must be replaced before guests see it.** `frontend/assets/cover.webp` is a stock site's preview with its "dreamstime" watermark across the middle. Buy the picture (or choose another), save it under the same name in the same proportions (505 by 900, or larger), and both the envelope and the cover use it.
+- Wording: the formal invitation text, parents' names, the story, the ceremony and reception cards, the schedule times, and the five Good to know answers. Search for "Your", "PARENTS", "Venue name", "Time", "Sample times" and "Chapter one".
+- Maps: the two "View map" buttons open Google Maps at no particular place. Put each venue's own link in its `href`.
+- Pictures: save them in `frontend/assets/` and put an `<img src="/assets/your-file.webp" alt="Who or what it shows">` in place of the words "Your portrait", "Your photo" and "Photo". They are cropped to fit; the gallery shows the whole picture when it is tapped.
+- If the date or time changes: the countdown counts to `data-date` on the countdown section, and the date is also written on the cover, above the countdown and at the foot of the page.
 - Link preview: add the `og:image` line shown in the `<head>`.
-- When the content is final, delete the line `<div id="sample">Sample with placeholder pictures and wording</div>`.
 - The music is still the built-in music box (Pachelbel's Canon, public domain). Playing the couple's own song needs an audio file they have the right to use.
+
+A link that ends in `#reply` skips the envelope and goes straight to the PIN box.
 
 Also set, in the dashboard's Settings: the reply deadline, the contact person guests are told to message, and the wording of the invitation message.
 
